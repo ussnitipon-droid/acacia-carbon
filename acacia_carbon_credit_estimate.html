@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ประมาณการศักยภาพคาร์บอนเครดิต: กระถินเพทาย 100 ไร่ (ระยะเวลา 3 ปี)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e8f1fa;
+      --secondary: #1e7e5c;
+      --secondary-light: #e6f5ef;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --border: #dbe3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b3a63 0%, #1565a8 100%);
+      color: #ffffff;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 76, 129, 0.15);
+      margin-bottom: 24px;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 0.98rem;
+      opacity: 0.92;
+      max-width: 820px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-group label span.val-display {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 550px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      background: var(--primary-light);
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .kpi-box.green {
+      background: var(--secondary-light);
+      border-left-color: var(--secondary);
+    }
+
+    .kpi-box.amber {
+      background: var(--accent-light);
+      border-left-color: var(--accent);
+    }
+
+    .kpi-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background-color: #f9fbfd;
+    }
+
+    tr.total-row td {
+      font-weight: 700;
+      background-color: #f0f5fa;
+      border-top: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .bar-chart {
+      margin-top: 18px;
+    }
+
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .bar-track {
+      background: #e5eaf2;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1e7e5c, #2ea87d);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .alert-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: #78350f;
+      margin-top: 16px;
+    }
+
+    .alert-box ul {
+      margin-left: 20px;
+      margin-top: 6px;
+    }
+
+    .alert-box li {
+      margin-bottom: 4px;
+    }
+
+    .btn-reset {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-reset:hover {
+      background: #0b3a63;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 16px;
+      padding-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">แบบจำลองประเมินศักยภาพเบื้องต้น (Pre-Feasibility Calculator)</div>
+      <h1>ประมาณการคาร์บอนเครดิต: สวนป่ากระถินเพทาย 100 ไร่ (3 ปี)</h1>
+      <p>เครื่องมือจำลองปริมาณการกักเก็บคาร์บอน รายได้จากคาร์บอนเครดิต และความคุ้มค่าเมื่อเทียบกับต้นทุนการตรวจวัดและทวนสอบ (MRV &amp; VVB) สำหรับไม้โตเร็วตระกูลกระถิน</p>
+    </header>
+
+    <div class="grid-2">
+      <!-- ส่วนตั้งค่าสมมติฐาน -->
+      <div class="card" style="margin-bottom: 0;">
+        <h2>
+          <span>1. ตั้งค่าสมมติฐานแปลงปลูก</span>
+          <button class="btn-reset" onclick="resetDefaults()">รีเซ็ตค่าเริ่มต้น</button>
+        </h2>
+
+        <div class="form-group">
+          <label>ขนาดพื้นที่ปลูก (ไร่) <span class="val-display" id="areaDisp">100 ไร่</span></label>
+          <input type="range" id="area" min="20" max="1000" step="10" value="100" oninput="calculate()">
+          <div class="hint">ค่าเริ่มต้น 100 ไร่ (ลองเลื่อนเพื่อดูความคุ้มค่าหากรวมกลุ่มแปลงเพิ่ม)</div>
+        </div>
+
+        <div class="form-group">
+          <label>ระยะปลูก / จำนวนต้นต่อไร่</label>
+          <select id="spacing" onchange="calculate()">
+            <option value="200">ระยะ 2 x 4 เมตร (200 ต้น/ไร่) - เน้นไม้แปรรูป/ไม้ท่อน</option>
+            <option value="266" selected>ระยะ 2 x 3 เมตร (266 ต้น/ไร่) - มาตรฐานสวนป่าไม้โตเร็ว</option>
+            <option value="400">ระยะ 2 x 2 เมตร (400 ต้น/ไร่) - ปลูกถี่เน้นมวลชีวภาพ</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>อัตรารอดตายเฉลี่ย (%) <span class="val-display" id="survivalDisp">85%</span></label>
+          <input type="range" id="survival" min="60" max="98" step="1" value="85" oninput="calculate()">
+        </div>
+
+        <div class="form-group">
+          <label>ระดับความสมบูรณ์ของดินและการดูแล</label>
+          <select id="growthRate" onchange="calculate()">
+            <option value="1.6">ต่ำ (ดินดาน/ขาดน้ำ: ~1.6 ตันคาร์บอนไดออกไซด์/ไร่/ปี)</option>
+            <option value="2.4" selected>ปานกลาง-ดี (มาตรฐานกระถินเพทาย: ~2.4 ตันCO2e/ไร่/ปี)</option>
+            <option value="3.2">สูงมาก (ดินดี/จัดการปุ๋ย-น้ำดี: ~3.2 ตันCO2e/ไร่/ปี)</option>
+          </select>
+          <div class="hint">อ้างอิงช่วงการดูดซับก๊าซเรือนกระจกเฉลี่ยของไม้โตเร็วสกุล Acacia ในไทย (1.5–3.5 tCO2e/ไร่/ปี)</div>
+        </div>
+
+        <div class="form-group">
+          <label>ราคาขายคาร์บอนเครดิตคาดการณ์ (บาท/tCO2e) <span class="val-display" id="priceDisp">250 บาท</span></label>
+          <input type="range" id="price" min="80" max="600" step="10" value="250" oninput="calculate()">
+          <div class="hint">ราคาตลาดภาคสมัครใจภาคป่าไม้ในไทยมักอยู่ช่วง 150 – 400 บาท/ตัน</div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>งบประมาณค่าจัดทำโครงการ + ผู้ทวนสอบ (MRV &amp; VVB) รวม 3 ปี (บาท)</label>
+          <input type="number" id="mrvCost" value="350000" step="10000" oninput="calculate()">
+          <div class="hint">ประเมินค่าขึ้นทะเบียน T-VER, สำรวจแปลง และค่าผู้ทวนสอบ (VVB) ขั้นต่ำราว 300,000–500,000 บาท</div>
+        </div>
+      </div>
+
+      <!-- ส่วนสรุปผลลัพธ์ -->
+      <div class="card" style="margin-bottom: 0;">
+        <h2><span>2. ผลลัพธ์ประมาณการสะสม 3 ปี</span></h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-box green">
+            <div class="kpi-title">ปริมาณคาร์บอนเครดิตสะสมรวม (3 ปี)</div>
+            <div class="kpi-value" id="totalCarbon">720 tCO2e</div>
+            <div class="kpi-sub" id="netCarbonSub">หัก Buffer กันชน 20% เหลือขายได้ 576 tCO2e</div>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-title">รายได้จากคาร์บอนเครดิต (สุทธิหลังหัก Buffer)</div>
+            <div class="kpi-value" id="totalRevenue">144,000 บาท</div>
+            <div class="kpi-sub" id="revPerRai">เฉลี่ย 1,440 บาท / ไร่ (ตลอด 3 ปี)</div>
+          </div>
+
+          <div class="kpi-box amber">
+            <div class="kpi-title">ต้นทุนดำเนินการคาร์บอน (MRV &amp; VVB)</div>
+            <div class="kpi-value" id="costDisplay">350,000 บาท</div>
+            <div class="kpi-sub" id="costPerTon">ต้นทุนเฉลี่ย 608 บาท / tCO2e ที่ขายได้</div>
+          </div>
+
+          <div class="kpi-box" id="netBox">
+            <div class="kpi-title">กำไร / ส่วนต่างเฉพาะค่าคาร์บอนเครดิต</div>
+            <div class="kpi-value" id="netProfit">-206,000 บาท</div>
+            <div class="kpi-sub" id="feasibilityTag">สถานะ: ทำเดี่ยว 100 ไร่ ยังไม่คุ้มค่า MRV</div>
+          </div>
+        </div>
+
+        <!-- กราฟแท่งแสดงการสะสมรายปี -->
+        <div class="bar-chart">
+          <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; color: var(--primary);">
+            กราฟการสะสมมวลชีวภาพและคาร์บอนรายปี (tCO2e สะสม)
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>ปีที่ 1 (ระยะตั้งตัว ~20% ของศักยภาพเต็มที่)</span><span id="y1BarText">144 tCO2e</span></div>
+            <div class="bar-track"><div class="bar-fill" id="y1Bar" style="width: 20%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>ปีที่ 2 (เร่งการเติบโต ~55% ของยอดรวม 3 ปี)</span><span id="y2BarText">396 tCO2e</span></div>
+            <div class="bar-track"><div class="bar-fill" id="y2Bar" style="width: 55%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>ปีที่ 3 (ยอดสะสมครบ 3 ปีเต็ม 100%)</span><span id="y3BarText">720 tCO2e</span></div>
+            <div class="bar-track"><div class="bar-fill" id="y3Bar" style="width: 100%;"></div></div>
+          </div>
+        </div>
+
+        <div class="alert-box">
+          <strong>ข้อสังเกตสำคัญจากตัวเลขจำลอง:</strong>
+          <ul>
+            <li>พื้นที่ <strong>100 ไร่ ในระยะเวลา 3 ปี</strong> หากขึ้นทะเบียนเดี่ยว รายได้จากคาร์บอนเครดิตมัก<strong>น้อยกว่าค่าจ้างผู้ทวนสอบ (VVB) และค่าจัดทำเอกสาร</strong></li>
+            <li><strong>ทางออกที่คุ้มค่ากว่า:</strong> ใช้การรวมกลุ่มแปลง (Bundling) ให้ได้ 500–1,000 ไร่ขึ้นไป หรือนำข้อมูลการปลูกไปใช้ทำ <em>Carbon Insetting / รายงานความยั่งยืน (ESG)</em> ร่วมกับรายได้หลักจากการขายเนื้อไม้</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ตารางรายละเอียดรายปี -->
+    <div class="card">
+      <h2><span>3. ตารางแจกแจงประมาณการรายปี (ปีที่ 1 – ปีที่ 3)</span></h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>รายการ / ตัวชี้วัด</th>
+              <th>ปีที่ 1 (ระยะตั้งตัว)</th>
+              <th>ปีที่ 2 (เติบโตเร็ว)</th>
+              <th>ปีที่ 3 (สะสมเต็มรอบ)</th>
+              <th>รวม / สิ้นสุดปีที่ 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>จำนวนต้นไม้รอดตายโดยประมาณ (ต้น)</td>
+              <td id="tTrees1">-</td>
+              <td id="tTrees2">-</td>
+              <td id="tTrees3">-</td>
+              <td id="tTreesTotal">-</td>
+            </tr>
+            <tr>
+              <td>การกักเก็บคาร์บอนรายปี (tCO2e/ปี)</td>
+              <td id="tAnnual1">-</td>
+              <td id="tAnnual2">-</td>
+              <td id="tAnnual3">-</td>
+              <td id="tAnnualTotal">-</td>
+            </tr>
+            <tr>
+              <td>คาร์บอนกักเก็บสะสม (tCO2e)</td>
+              <td id="tCum1">-</td>
+              <td id="tCum2">-</td>
+              <td id="tCum3">-</td>
+              <td id="tCumTotal">-</td>
+            </tr>
+            <tr>
+              <td>เครดิตสุทธิที่จำหน่ายได้หลังหัก Buffer 20% (tCO2e)</td>
+              <td id="tSell1">-</td>
+              <td id="tSell2">-</td>
+              <td id="tSell3">-</td>
+              <td id="tSellTotal">-</td>
+            </tr>
+            <tr class="total-row">
+              <td>มูลค่าคาร์บอนเครดิตสะสม (บาท)</td>
+              <td id="tVal1">-</td>
+              <td id="tVal2">-</td>
+              <td id="tVal3">-</td>
+              <td id="tValTotal">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- เงื่อนไขทางวิชาการและข้อควรระวัง -->
+    <div class="card">
+      <h2><span>4. เงื่อนไขสำคัญที่ต้องคำนึงถึงก่อนตัดสินใจ</span></h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; font-size: 0.92rem;">
+        <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid var(--border);">
+          <strong style="color: var(--primary); display: block; margin-bottom: 6px;">1. เงื่อนไขการตัดฟันในปีที่ 3</strong>
+          หากครบ 3 ปีแล้วตัดไม้ขายทั้งหมด เพื่อนำไปทำเชื้อเพลิงชีวมวลหรือเยื่อกระดาษ ระเบียบ T-VER มักถือว่าคาร์บอนถูกปลดปล่อยกลับสู่บรรยากาศ ทำให้ไม่สามารถรับรองเป็นเครดิตถาวรได้ เว้นแต่จะแปรรูปเป็นไม้ใช้สอยระยะยาวหรือปลูกทดแทนต่อเนื่องตามรอบหมุนเวียน
+        </div>
+        <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid var(--border);">
+          <strong style="color: var(--primary); display: block; margin-bottom: 6px;">2. การหักสำรองความเสี่ยง (Buffer)</strong>
+          โครงการป่าไม้ต้องหักเครดิตสำรองไว้ราว 10%–20% เพื่อป้องกันความเสี่ยงจากไฟป่า โรคแมลง หรือภัยแล้ง ทำให้เครดิตที่นำออกขายได้จริงจะอยู่ที่ประมาณ 80%–90% ของปริมาณที่วัดได้
+        </div>
+        <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid var(--border);">
+          <strong style="color: var(--primary); display: block; margin-bottom: 6px;">3. การปล่อยก๊าซจากการจัดการแปลง</strong>
+          ตัวเลขข้างต้นยังไม่หักลบการปล่อยก๊าซเรือนกระจกจากการไถพรวน น้ำมันรถแทรกเตอร์ และปุ๋ยเคมี (Project Emissions) ซึ่งจะถูกนำมาหักออกในขั้นตอนคำนวณจริงตามสมการของ อบก.
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      เอกสารนี้เป็นการคำนวณประมาณการเบื้องต้นเพื่อประกอบการวางแผนธุรกิจเท่านั้น ตัวเลขจริงขึ้นอยู่กับผลการสำรวจแปลงรายต้น (Allometric Equation) และเกณฑ์การทวนสอบของ อบก. (TGO)
+    </footer>
+  </div>
+
+  <script>
+    function fmt(num, dec = 0) {
+      return num.toLocaleString('th-TH', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function calculate() {
+      const area = parseFloat(document.getElementById('area').value);
+      const spacing = parseFloat(document.getElementById('spacing').value);
+      const survival = parseFloat(document.getElementById('survival').value) / 100;
+      const baseRate = parseFloat(document.getElementById('growthRate').value);
+      const price = parseFloat(document.getElementById('price').value);
+      const mrvCost = parseFloat(document.getElementById('mrvCost').value) || 0;
+
+      document.getElementById('areaDisp').textContent = fmt(area) + ' ไร่';
+      document.getElementById('survivalDisp').textContent = Math.round(survival * 100) + '%';
+      document.getElementById('priceDisp').textContent = fmt(price) + ' บาท';
+
+      // ปรับอัตราการเติบโตตามความหนาแน่นและอัตรารอด (อ้างอิงฐาน 266 ต้น/ไร่ และรอด 85%)
+      const densityFactor = Math.pow(spacing / 266, 0.35);
+      const survivalFactor = survival / 0.85;
+      const effectiveRate = baseRate * densityFactor * survivalFactor;
+
+      // สัดส่วนการเติบโต 3 ปีของไม้โตเร็ว: ปี 1 (20%), ปี 2 (35%), ปี 3 (45%) ของยอดรวม 3 ปี
+      const total3YrRate = effectiveRate * 3;
+      const y1Annual = area * total3YrRate * 0.20;
+      const y2Annual = area * total3YrRate * 0.35;
+      const y3Annual = area * total3YrRate * 0.45;
+
+      const y1Cum = y1Annual;
+      const y2Cum = y1Annual + y2Annual;
+      const y3Cum = y1Annual + y2Annual + y3Annual;
+
+      const bufferRatio = 0.80; // ขายได้ 80% (หัก Buffer 20%)
+      const y1Sell = y1Cum * bufferRatio;
+      const y2Sell = y2Cum * bufferRatio;
+      const y3Sell = y3Cum * bufferRatio;
+
+      const totalRevenue = y3Sell * price;
+      const netProfit = totalRevenue - mrvCost;
+      const costPerTon = y3Sell > 0 ? mrvCost / y3Sell : 0;
+
+      // อัปเดต KPI
+      document.getElementById('totalCarbon').textContent = fmt(y3Cum, 1) + ' tCO2e';
+      document.getElementById('netCarbonSub').textContent = 'หัก Buffer กันชน 20% เหลือขายได้ ' + fmt(y3Sell, 1) + ' tCO2e';
+      document.getElementById('totalRevenue').textContent = fmt(totalRevenue, 0) + ' บาท';
+      document.getElementById('revPerRai').textContent = 'เฉลี่ย ' + fmt(totalRevenue / area, 0) + ' บาท / ไร่ (ตลอด 3 ปี)';
+      document.getElementById('costDisplay').textContent = fmt(mrvCost, 0) + ' บาท';
+      document.getElementById('costPerTon').textContent = 'ต้นทุนเฉลี่ย ' + fmt(costPerTon, 0) + ' บาท / tCO2e ที่ขายได้';
+
+      const netProfitEl = document.getElementById('netProfit');
+      const netBoxEl = document.getElementById('netBox');
+      const feasEl = document.getElementById('feasibilityTag');
+
+      netProfitEl.textContent = (netProfit >= 0 ? '+' : '') + fmt(netProfit, 0) + ' บาท';
+      if (netProfit >= 0) {
+        netBoxEl.className = 'kpi-box green';
+        feasEl.textContent = 'สถานะ: รายได้คาร์บอนครอบคลุมต้นทุน MRV แล้ว';
+      } else {
+        netBoxEl.className = 'kpi-box amber';
+        feasEl.textContent = 'สถานะ: ควรรวมกลุ่มแปลงเพิ่ม (Bundling) เพื่อลดต้นทุนต่อไร่';
+      }
+
+      // อัปเดตกราฟแท่ง
+      document.getElementById('y1BarText').textContent = fmt(y1Cum, 1) + ' tCO2e';
+      document.getElementById('y2BarText').textContent = fmt(y2Cum, 1) + ' tCO2e';
+      document.getElementById('y3BarText').textContent = fmt(y3Cum, 1) + ' tCO2e';
+
+      // อัปเดตตาราง
+      const survivingTrees = Math.round(area * spacing * survival);
+      document.getElementById('tTrees1').textContent = fmt(survivingTrees);
+      document.getElementById('tTrees2').textContent = fmt(survivingTrees);
+      document.getElementById('tTrees3').textContent = fmt(survivingTrees);
+      document.getElementById('tTreesTotal').textContent = fmt(survivingTrees) + ' ต้น';
+
+      document.getElementById('tAnnual1').textContent = fmt(y1Annual, 1);
+      document.getElementById('tAnnual2').textContent = fmt(y2Annual, 1);
+      document.getElementById('tAnnual3').textContent = fmt(y3Annual, 1);
+      document.getElementById('tAnnualTotal').textContent = fmt(y3Cum, 1) + ' tCO2e';
+
+      document.getElementById('tCum1').textContent = fmt(y1Cum, 1);
+      document.getElementById('tCum2').textContent = fmt(y2Cum, 1);
+      document.getElementById('tCum3').textContent = fmt(y3Cum, 1);
+      document.getElementById('tCumTotal').textContent = fmt(y3Cum, 1) + ' tCO2e';
+
+      document.getElementById('tSell1').textContent = fmt(y1Sell, 1);
+      document.getElementById('tSell2').textContent = fmt(y2Sell, 1);
+      document.getElementById('tSell3').textContent = fmt(y3Sell, 1);
+      document.getElementById('tSellTotal').textContent = fmt(y3Sell, 1) + ' tCO2e';
+
+      document.getElementById('tVal1').textContent = fmt(y1Sell * price, 0);
+      document.getElementById('tVal2').textContent = fmt(y2Sell * price, 0);
+      document.getElementById('tVal3').textContent = fmt(y3Sell * price, 0);
+      document.getElementById('tValTotal').textContent = fmt(totalRevenue, 0) + ' บาท';
+    }
+
+    function resetDefaults() {
+      document.getElementById('area').value = 100;
+      document.getElementById('spacing').value = 266;
+      document.getElementById('survival').value = 85;
+      document.getElementById('growthRate').value = 2.4;
+      document.getElementById('price').value = 250;
+      document.getElementById('mrvCost').value = 350000;
+      calculate();
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
